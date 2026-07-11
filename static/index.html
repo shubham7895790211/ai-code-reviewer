@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Code Reviewer</title>
+<link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header>
+    <h1>🤖 AI-Powered Code Reviewer</h1>
+    <p>Paste your code, pick a language, and get an instant LLM-powered review.</p>
+  </header>
+
+  <main>
+    <section class="input-panel">
+      <div class="controls">
+        <select id="language">
+          <option value="python">Python</option>
+          <option value="java">Java</option>
+          <option value="javascript">JavaScript</option>
+          <option value="typescript">TypeScript</option>
+          <option value="cpp">C++</option>
+          <option value="c">C</option>
+          <option value="csharp">C#</option>
+          <option value="go">Go</option>
+          <option value="rust">Rust</option>
+          <option value="ruby">Ruby</option>
+          <option value="php">PHP</option>
+        </select>
+        <button id="reviewBtn">Review Code</button>
+      </div>
+      <textarea id="code" placeholder="Paste your source code here..." spellcheck="false"></textarea>
+    </section>
+
+    <section class="output-panel" id="output" hidden>
+      <div class="score-card">
+        <div class="score" id="score">--</div>
+        <p id="summary"></p>
+        <button id="downloadBtn">Download PDF Report</button>
+      </div>
+
+      <div id="complexityBlock" class="block" hidden>
+        <h2>Complexity Estimate</h2>
+        <p id="complexityText"></p>
+      </div>
+
+      <div class="block">
+        <h2>Issues</h2>
+        <div id="issuesList"></div>
+      </div>
+
+      <div class="block">
+        <h2>Refactor Suggestions</h2>
+        <div id="refactorList"></div>
+      </div>
+
+      <div class="block">
+        <h2>Best Practice Notes</h2>
+        <ul id="notesList"></ul>
+      </div>
+    </section>
+
+    <p id="statusMsg"></p>
+  </main>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
