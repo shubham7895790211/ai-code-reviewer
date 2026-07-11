@@ -28,8 +28,16 @@ reviewBtn.addEventListener("click", async () => {
     });
 
     if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.detail || "Review failed");
+      let message = `Review failed (HTTP ${res.status})`;
+      try {
+        const err = await res.json();
+        message = err.detail || message;
+      } catch {
+        // Response body wasn't valid JSON (server crash, proxy timeout, etc.)
+        const text = await res.text().catch(() => "");
+        if (text) message += `: ${text.slice(0, 200)}`;
+      }
+      throw new Error(message);
     }
 
     const review = await res.json();
@@ -46,22 +54,39 @@ reviewBtn.addEventListener("click", async () => {
 
 downloadBtn.addEventListener("click", async () => {
   if (!lastReview) return;
-  const res = await fetch("/api/report", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      code: codeEl.value,
-      language: languageEl.value,
-      review: lastReview,
-    }),
-  });
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "code_review_report.pdf";
-  a.click();
-  URL.revokeObjectURL(url);
+  try {
+    const res = await fetch("/api/report", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        code: codeEl.value,
+        language: languageEl.value,
+        review: lastReview,
+      }),
+    });
+
+    if (!res.ok) {
+      let message = `Report generation failed (HTTP ${res.status})`;
+      try {
+        const err = await res.json();
+        message = err.detail || message;
+      } catch {
+        const text = await res.text().catch(() => "");
+        if (text) message += `: ${text.slice(0, 200)}`;
+      }
+      throw new Error(message);
+    }
+
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "code_review_report.pdf";
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch (e) {
+    statusEl.textContent = `Error: ${e.message}`;
+  }
 });
 
 function renderReview(review) {
