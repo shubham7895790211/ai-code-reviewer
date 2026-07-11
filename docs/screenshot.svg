@@ -1,0 +1,73 @@
+<svg viewBox="0 0 1280 760" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="1280" height="760" fill="#0f172a"/>
+
+  <!-- browser chrome -->
+  <rect width="1280" height="40" fill="#1e293b"/>
+  <circle cx="24" cy="20" r="6" fill="#ef4444"/>
+  <circle cx="46" cy="20" r="6" fill="#eab308"/>
+  <circle cx="68" cy="20" r="6" fill="#22c55e"/>
+  <rect x="110" y="9" width="500" height="22" rx="11" fill="#0f172a"/>
+  <text x="130" y="24" font-size="12" fill="#64748b">127.0.0.1:8000</text>
+
+  <!-- header -->
+  <text x="40" y="80" font-size="26" font-weight="700" fill="#e2e8f0">🤖 AI-Powered Code Reviewer</text>
+  <text x="40" y="104" font-size="14" fill="#94a3b8">Paste your code, pick a language, and get an instant LLM-powered review.</text>
+
+  <!-- input panel -->
+  <rect x="40" y="130" width="580" height="40" rx="8" fill="#1e293b"/>
+  <rect x="52" y="140" width="110" height="20" rx="4" fill="#0f172a"/>
+  <text x="62" y="155" font-size="12" fill="#e2e8f0">Python ▾</text>
+  <rect x="500" y="138" width="108" height="24" rx="6" fill="#6366f1"/>
+  <text x="522" y="154" font-size="12" font-weight="700" fill="white">Review Code</text>
+
+  <rect x="40" y="182" width="580" height="520" rx="8" fill="#1e293b" stroke="#334155"/>
+  <g font-family="Consolas, Menlo, monospace" font-size="12" fill="#a7f3d0">
+    <text x="56" y="210">import sqlite3</text>
+    <text x="56" y="230"> </text>
+    <text x="56" y="250">def get_user(user_id):</text>
+    <text x="56" y="270">    conn = sqlite3.connect("app.db")</text>
+    <text x="56" y="290">    cursor = conn.cursor()</text>
+    <text x="56" y="310">    query = "SELECT * FROM users WHERE id = " + user_id</text>
+    <text x="56" y="330">    cursor.execute(query)</text>
+    <text x="56" y="350">    return cursor.fetchone()</text>
+    <text x="56" y="370"> </text>
+    <text x="56" y="390">def find_duplicates(items):</text>
+    <text x="56" y="410">    duplicates = []</text>
+    <text x="56" y="430">    for i in range(len(items)):</text>
+    <text x="56" y="450">        for j in range(len(items)):</text>
+    <text x="56" y="470">            if i != j and items[i] == items[j]:</text>
+    <text x="56" y="490">                duplicates.append(items[i])</text>
+    <text x="56" y="510">    return duplicates</text>
+  </g>
+
+  <!-- output panel -->
+  <g>
+    <rect x="640" y="130" width="600" height="90" rx="10" fill="#1e293b"/>
+    <text x="940" y="175" font-size="34" font-weight="800" fill="#6366f1" text-anchor="middle">58/100</text>
+    <text x="940" y="200" font-size="12" fill="#94a3b8" text-anchor="middle">Overall Quality Score</text>
+
+    <!-- issue 1: critical -->
+    <rect x="640" y="235" width="600" height="88" rx="8" fill="#0f172a" stroke="#ef4444" stroke-width="3"/>
+    <text x="656" y="258" font-size="13" font-weight="700" fill="#e2e8f0">SQL Injection Vulnerability</text>
+    <text x="656" y="274" font-size="10" fill="#f87171">CRITICAL · SECURITY · LINE 7</text>
+    <text x="656" y="294" font-size="11" fill="#cbd5e1">User input is concatenated directly into a raw SQL query string.</text>
+    <text x="656" y="310" font-size="11" fill="#a7f3d0">💡 Use parameterized queries: cursor.execute(query, (user_id,))</text>
+
+    <!-- issue 2: high -->
+    <rect x="640" y="333" width="600" height="88" rx="8" fill="#0f172a" stroke="#f97316" stroke-width="3"/>
+    <text x="656" y="356" font-size="13" font-weight="700" fill="#e2e8f0">Inefficient Duplicate Detection</text>
+    <text x="656" y="372" font-size="10" fill="#fb923c">HIGH · PERFORMANCE · LINE 12</text>
+    <text x="656" y="392" font-size="11" fill="#cbd5e1">Nested loop gives O(n²) time complexity for large inputs.</text>
+    <text x="656" y="408" font-size="11" fill="#a7f3d0">💡 Use a set to track seen items for O(n) performance.</text>
+
+    <!-- complexity block -->
+    <rect x="640" y="431" width="600" height="70" rx="8" fill="#1e293b"/>
+    <text x="656" y="453" font-size="12" font-weight="700" fill="#94a3b8">COMPLEXITY ESTIMATE</text>
+    <text x="656" y="475" font-size="12" fill="#e2e8f0">Time: O(n²)  |  Space: O(k)</text>
+    <text x="656" y="491" font-size="11" fill="#94a3b8">Dominated by the nested loop in find_duplicates.</text>
+
+    <!-- download button -->
+    <rect x="640" y="513" width="190" height="36" rx="8" fill="#6366f1"/>
+    <text x="735" y="536" font-size="13" font-weight="700" fill="white" text-anchor="middle">⬇ Download PDF Report</text>
+  </g>
+</svg>

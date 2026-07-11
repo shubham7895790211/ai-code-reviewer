@@ -1,3 +1,5 @@
+![AI Code Reviewer Banner](docs/banner.svg)
+
 # 🤖 AI-Powered Code Reviewer
 
 An intelligent, LLM-powered code review assistant that analyzes source code across multiple
@@ -26,6 +28,13 @@ reason about code the way a senior engineer would in a pull request review.
 - 🗣️ **Natural-language explanations** for every recommendation, not just error codes
 - 📄 **Downloadable PDF review report**
 - 🔌 **Provider-agnostic LLM layer** — swap Anthropic for OpenAI or another provider with one file change
+
+## 📸 Screenshot
+
+![App Screenshot](docs/screenshot.svg)
+
+*(Tip: record a real demo GIF once the app is running — see `docs/DEMO_SCRIPT.md` for a
+step-by-step guide — and swap it in here for maximum resume/portfolio impact.)*
 
 ## 🏗️ Architecture
 
