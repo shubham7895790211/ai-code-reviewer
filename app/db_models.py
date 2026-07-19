@@ -4,7 +4,7 @@ ORM models — these define the actual database tables.
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, DateTime, Integer, String, Text
+from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .database import Base
@@ -12,6 +12,17 @@ from .database import Base
 
 def _uuid() -> str:
     return str(uuid.uuid4())
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=_uuid)
+    email: Mapped[str] = mapped_column(String, unique=True, index=True)
+    hashed_password: Mapped[str] = mapped_column(String)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, default=lambda: datetime.now(timezone.utc)
+    )
 
 
 class ReviewHistory(Base):
@@ -28,5 +39,4 @@ class ReviewHistory(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime, default=lambda: datetime.now(timezone.utc)
     )
-    # Will be populated once auth (Phase 2) is added; nullable for now.
-    user_id: Mapped[str] = mapped_column(String, nullable=True, index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=True, index=True)

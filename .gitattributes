@@ -1,0 +1,5 @@
+# Auto-detect text files and normalize line endings
+* text=auto
+
+# Ensure Python files are always normalized to LF on commit
+*.py text eol=lf
