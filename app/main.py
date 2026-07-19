@@ -9,11 +9,14 @@ Endpoints:
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
+from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
+from .auth import create_access_token, get_current_user, hash_password, verify_password
+from .auth_models import Token, UserCreate, UserOut
 from .database import Base, engine, get_db
-from .db_models import ReviewHistory
+from .db_models import ReviewHistory, User
 from .llm_service import review_code
 from .models import ReportRequest, ReviewRequest, ReviewResponse
 from .report_generator import generate_pdf_report
@@ -51,8 +54,40 @@ def languages():
     return {"languages": sorted(SUPPORTED_LANGUAGES)}
 
 
+@app.post("/api/auth/register", response_model=UserOut, status_code=201)
+def register(user_in: UserCreate, db: Session = Depends(get_db)):
+    existing = db.query(User).filter(User.email == user_in.email).first()
+    if existing:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    user = User(email=user_in.email, hashed_password=hash_password(user_in.password))
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return user
+
+
+@app.post("/api/auth/login", response_model=Token)
+def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+    # form_data.username holds the email (OAuth2's standard form field is
+    # called "username" even when you're authenticating by email).
+    user = db.query(User).filter(User.email == form_data.username).first()
+    if not user or not verify_password(form_data.password, user.hashed_password):
+        raise HTTPException(status_code=401, detail="Incorrect email or password")
+    token = create_access_token({"sub": user.id})
+    return Token(access_token=token)
+
+
+@app.get("/api/auth/me", response_model=UserOut)
+def me(current_user: User = Depends(get_current_user)):
+    return current_user
+
+
 @app.post("/api/review", response_model=ReviewResponse)
-def api_review(request: ReviewRequest, db: Session = Depends(get_db)):
+def api_review(
+    request: ReviewRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     if not request.code.strip():
         raise HTTPException(status_code=400, detail="code must not be empty")
     try:
@@ -62,13 +97,14 @@ def api_review(request: ReviewRequest, db: Session = Depends(get_db)):
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"LLM review failed: {e}")
 
-    # Persist the review so it survives a page refresh and shows up in history.
+    # Persist the review, tied to whoever is logged in.
     record = ReviewHistory(
         language=review.language,
         code=request.code,
         summary=review.summary,
         overall_quality_score=review.overall_quality_score,
         review_json=review.model_dump(),
+        user_id=current_user.id,
     )
     db.add(record)
     db.commit()
@@ -77,10 +113,15 @@ def api_review(request: ReviewRequest, db: Session = Depends(get_db)):
 
 
 @app.get("/api/history")
-def api_history(limit: int = 20, db: Session = Depends(get_db)):
-    """Return the most recent reviews, newest first."""
+def api_history(
+    limit: int = 20,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Return the current user's most recent reviews, newest first."""
     records = (
         db.query(ReviewHistory)
+        .filter(ReviewHistory.user_id == current_user.id)
         .order_by(ReviewHistory.created_at.desc())
         .limit(limit)
         .all()
@@ -98,8 +139,16 @@ def api_history(limit: int = 20, db: Session = Depends(get_db)):
 
 
 @app.get("/api/history/{review_id}")
-def api_history_detail(review_id: str, db: Session = Depends(get_db)):
-    record = db.query(ReviewHistory).filter(ReviewHistory.id == review_id).first()
+def api_history_detail(
+    review_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    record = (
+        db.query(ReviewHistory)
+        .filter(ReviewHistory.id == review_id, ReviewHistory.user_id == current_user.id)
+        .first()
+    )
     if not record:
         raise HTTPException(status_code=404, detail="Review not found")
     return {

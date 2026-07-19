@@ -1,16 +1,37 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>AI Code Reviewer</title>
-<link rel="stylesheet" href="/static/style.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Code Reviewer</title>
+  <link rel="stylesheet" href="/static/style.css" />
 </head>
+
 <body>
   <header>
     <h1>🤖 AI-Powered Code Reviewer</h1>
     <p>Paste your code, pick a language, and get an instant LLM-powered review.</p>
+    <div id="authBar">
+      <span id="userEmail" hidden></span>
+      <button id="logoutBtn" hidden>Log out</button>
+      <button id="showAuthBtn">Log in / Sign up</button>
+    </div>
   </header>
+
+  <div id="authModal" class="modal" hidden>
+    <div class="modal-content">
+      <h2 id="authTitle">Log in</h2>
+      <input type="email" id="authEmail" placeholder="Email" />
+      <input type="password" id="authPassword" placeholder="Password (min 8 characters)" />
+      <div class="modal-actions">
+        <button id="authSubmitBtn">Log in</button>
+        <button id="authToggleBtn" class="link-btn">Need an account? Sign up</button>
+        <button id="authCloseBtn" class="link-btn">Cancel</button>
+      </div>
+      <p id="authError" class="error-text"></p>
+    </div>
+  </div>
 
   <main>
     <section class="input-panel">
@@ -29,6 +50,7 @@
           <option value="php">PHP</option>
         </select>
         <button id="reviewBtn">Review Code</button>
+        <button id="historyBtn">My History</button>
       </div>
       <textarea id="code" placeholder="Paste your source code here..." spellcheck="false"></textarea>
     </section>
@@ -61,9 +83,17 @@
       </div>
     </section>
 
+    <section class="output-panel" id="historyPanel" hidden>
+      <div class="block">
+        <h2>My Review History</h2>
+        <div id="historyList"></div>
+      </div>
+    </section>
+
     <p id="statusMsg"></p>
   </main>
 
   <script src="/static/script.js"></script>
 </body>
+
 </html>
